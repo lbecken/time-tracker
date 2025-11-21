@@ -1,0 +1,142 @@
+# Xcode Project Configuration Guide
+
+This file contains instructions for creating the Xcode project.
+Since we're generating files outside of macOS/Xcode, you'll need to:
+
+## 1. Create New Xcode Project
+
+1. Open Xcode
+2. File → New → Project
+3. Choose "iOS" → "App"
+4. Fill in project details:
+   - Product Name: `TimeTracker`
+   - Organization Identifier: `com.yourcompany` (change this!)
+   - Interface: `SwiftUI`
+   - Language: `Swift`
+   - Storage: `SwiftData`
+   - Include Tests: ✓ (optional)
+
+## 2. Replace Generated Files
+
+After creating the project:
+1. Delete the default ContentView.swift and TimeTrackerApp.swift files
+2. Add all files from the `TimeTracker/` directory to your project
+3. Ensure the folder structure is maintained in Xcode
+
+## 3. Project Settings
+
+### General Tab
+- **Deployment Target**: iOS 16.1 or later
+- **Device Orientation**: Portrait, Landscape Left, Landscape Right
+- **Bundle Identifier**: com.yourcompany.timetracker
+
+### Signing & Capabilities
+Add the following capabilities:
+- ✓ Push Notifications
+- ✓ Background Modes
+  - Background fetch
+  - Background processing
+- ✓ App Groups (optional, for future widgets)
+
+### Info Tab
+Verify Info.plist contains:
+- Background modes: processing, fetch
+- BGTaskSchedulerPermittedIdentifiers:
+  - com.timetracker.refresh
+  - com.timetracker.processing
+
+### Build Settings
+- **Swift Language Version**: Swift 5.9 or later
+- **iOS Deployment Target**: 16.1
+
+## 4. Add Files to Project
+
+Ensure these files are included in your target:
+
+### Core Layer
+- Core/EventProtocol.swift
+- Core/EventState.swift
+- Core/TimingEngine.swift
+- Core/TimingType.swift
+
+### Models
+- Models/AnyCodable.swift
+- Models/BaseEvent.swift
+- Models/RecurrenceRule.swift
+
+### Persistence
+- Persistence/SwiftDataManager.swift
+- Persistence/PersistentModels/TimerEventEntity.swift
+
+### Services
+- Services/BackgroundTaskService.swift
+- Services/NotificationService.swift
+
+### UI Layer
+- UI/AppEntry.swift
+- UI/Components/EventRow.swift
+- UI/Screens/EventListView.swift
+- UI/ViewModels/EventListViewModel.swift
+
+### Resources
+- Info.plist
+
+## 5. Update Bundle Identifier
+
+In BackgroundTaskService.swift, update:
+```swift
+static let backgroundRefreshTaskIdentifier = "YOUR_BUNDLE_ID.refresh"
+static let backgroundProcessingTaskIdentifier = "YOUR_BUNDLE_ID.processing"
+```
+
+Replace `YOUR_BUNDLE_ID` with your actual bundle identifier.
+
+Also update Info.plist:
+```xml
+<key>BGTaskSchedulerPermittedIdentifiers</key>
+<array>
+    <string>YOUR_BUNDLE_ID.refresh</string>
+    <string>YOUR_BUNDLE_ID.processing</string>
+</array>
+```
+
+## 6. Testing Background Tasks
+
+To test background tasks in the simulator:
+
+### Terminal commands:
+```bash
+# Simulate background refresh
+e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"YOUR_BUNDLE_ID.refresh"]
+
+# Simulate background processing
+e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"YOUR_BUNDLE_ID.processing"]
+```
+
+### Xcode Scheme:
+1. Product → Scheme → Edit Scheme
+2. Run → Options
+3. Background Fetch → ✓
+4. Background Processing → ✓
+
+## 7. Build and Run
+
+1. Select your target device (iPhone 15 or later recommended)
+2. Press Cmd+R to build and run
+3. Grant notification permissions when prompted
+
+## 8. Verify Installation
+
+After running:
+- [ ] App launches successfully
+- [ ] Can create countdown timer
+- [ ] Can create scheduled event
+- [ ] Notifications work
+- [ ] Events persist across app restarts
+- [ ] Background tasks are registered
+
+## Notes
+
+- This is Phase 1 MVP - basic functionality only
+- Future phases will add Live Activities, Dynamic Island, and plugin system
+- Minimum iOS version: 16.1 (for Live Activities support in future phases)
